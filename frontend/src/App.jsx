@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
+import VerifyEmailPage from './pages/VerifyEmailPage'
 import DashboardLayout from './components/layout/DashboardLayout'
 import ProjectListPage from './pages/dashboard/ProjectListPage'
 import ProjectBoardPage from './pages/dashboard/ProjectBoardPage'
@@ -10,6 +11,7 @@ import MembersPage from './pages/dashboard/MembersPage'
 import NotesPage from './pages/dashboard/NotesPage'
 import ProjectSettingsPage from './pages/dashboard/ProjectSettingsPage'
 import CreateProjectModal from './components/CreateProjectModal'
+import { Toaster } from './components/ui/sonner'
 import useAuthStore from './store/authStore'
 import useThemeStore from './store/themeStore'
 
@@ -37,6 +39,8 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<GuestRoute><LoginPage /></GuestRoute>} />
         <Route path="/register" element={<GuestRoute><RegisterPage /></GuestRoute>} />
+        <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
 
         {/* Dashboard routes */}
         <Route
@@ -62,6 +66,9 @@ export default function App() {
         open={createModalOpen}
         onOpenChange={setCreateModalOpen}
       />
+
+      {/* Global Toast notifications */}
+      <Toaster />
     </BrowserRouter>
   )
 }

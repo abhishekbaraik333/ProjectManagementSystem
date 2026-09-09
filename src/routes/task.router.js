@@ -22,7 +22,7 @@ router.route("/:projectId/:taskId/subtasks")
       .post(validateProjectPermission([userRolesEnum.ADMIN, userRolesEnum.PROJECT_ADMIN]), createSubTaskValidator(), validate, createSubTask)
 
 router.route("/:projectId/:taskId/subtasks/:subTaskId")
-      .put(validateProjectPermission([userRolesEnum.ADMIN, userRolesEnum.PROJECT_ADMIN]), updateSubTaskValidator(), validate, updateSubTask)
+      .put(validateProjectPermission(AvailableUserRole), updateSubTaskValidator(), validate, updateSubTask)
       .delete(validateProjectPermission([userRolesEnum.ADMIN, userRolesEnum.PROJECT_ADMIN]), deleteSubTask)
 
 export default router;

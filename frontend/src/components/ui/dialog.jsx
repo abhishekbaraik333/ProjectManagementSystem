@@ -14,9 +14,19 @@ function Dialog({
 }
 
 function DialogTrigger({
+  asChild,
+  children,
+  render,
   ...props
 }) {
-  return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
+  const renderProp = render || (asChild ? children : undefined)
+  return (
+    <DialogPrimitive.Trigger
+      data-slot="dialog-trigger"
+      {...(renderProp ? { render: renderProp } : { children })}
+      {...props}
+    />
+  )
 }
 
 function DialogPortal({
@@ -26,9 +36,19 @@ function DialogPortal({
 }
 
 function DialogClose({
+  asChild,
+  children,
+  render,
   ...props
 }) {
-  return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
+  const renderProp = render || (asChild ? children : undefined)
+  return (
+    <DialogPrimitive.Close
+      data-slot="dialog-close"
+      {...(renderProp ? { render: renderProp } : { children })}
+      {...props}
+    />
+  )
 }
 
 function DialogOverlay({
@@ -39,7 +59,7 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 bg-black/60 duration-100 supports-backdrop-filter:backdrop-blur-sm data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className
       )}
       {...props} />

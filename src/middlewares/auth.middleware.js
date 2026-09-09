@@ -9,7 +9,7 @@ import mongoose from "mongoose";
 export const verifyJWT = asyncHandler(async (req, res, next) => {
   const token =
     req.cookies?.accessToken ||
-    req.header("Authorization")?.replace("Bearer", "");
+    req.header("Authorization")?.replace(/^Bearer\s+/i, "")?.trim();
 
   if (!token) {
     throw new ApiError(401, "Unauthorized request");
@@ -29,6 +29,27 @@ export const verifyJWT = asyncHandler(async (req, res, next) => {
   } catch (error) {
     throw new ApiError(401, "Invalid access token");
   }
+});
+
+export const optionalVerifyJWT = asyncHandler(async (req, res, next) => {
+  const token =
+    req.cookies?.accessToken ||
+    req.header("Authorization")?.replace(/^Bearer\s+/i, "")?.trim();
+
+  if (token) {
+    try {
+      const decodedToken = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+      const user = await User.findById(decodedToken?._id).select(
+        "-password -refreshToken -emailVerificationToken -emailVerificationExpiry",
+      );
+      if (user) {
+        req.user = user;
+      }
+    } catch {
+      // ignore invalid tokens in optional auth mode
+    }
+  }
+  next();
 });
 
 export const validateProjectPermission = (roles = []) => {

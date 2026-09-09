@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Eye, EyeOff, Zap, ArrowRight, Loader2, CheckCircle2, User, Mail, Lock } from 'lucide-react'
+import { Eye, EyeOff, Zap, ArrowRight, Loader2, CheckCircle2, User, Mail, Lock, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -26,10 +26,44 @@ function getPasswordStrength(password) {
 
 export default function RegisterPage() {
   const navigate = useNavigate()
-  const { register, isLoading, error, clearError } = useAuthStore()
+  const { register, resendVerificationEmail, isLoading, error, clearError } = useAuthStore()
   const [showPass, setShowPass] = useState(false)
   const [success, setSuccess] = useState(false)
   const [form, setForm] = useState({ username: '', email: '', password: '' })
+  const [resending, setResending] = useState(false)
+  const [resendStatus, setResendStatus] = useState({ success: null, message: '' })
+  const [cooldown, setCooldown] = useState(0)
+
+  // Cooldown timer
+  useEffect(() => {
+    if (cooldown <= 0) return
+    const timer = setInterval(() => {
+      setCooldown((prev) => prev - 1)
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [cooldown])
+
+  const handleResend = async () => {
+    if (cooldown > 0 || resending || !form.email) return
+    setResending(true)
+    setResendStatus({ success: null, message: '' })
+
+    const res = await resendVerificationEmail(form.email)
+    setResending(false)
+
+    if (res.success) {
+      setResendStatus({
+        success: true,
+        message: 'A new verification link has been sent to your email!',
+      })
+      setCooldown(60)
+    } else {
+      setResendStatus({
+        success: false,
+        message: res.error || 'Failed to resend verification email.',
+      })
+    }
+  }
 
   const strengthIndex = form.password ? getPasswordStrength(form.password) : -1
   const strength = strengthIndex >= 0 ? strengthLevels[strengthIndex] : null
@@ -144,26 +178,79 @@ export default function RegisterPage() {
                   key="success"
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="text-center py-12"
+                  className="text-center py-8 space-y-5"
                 >
                   <motion.div
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ type: 'spring', stiffness: 200, damping: 15 }}
-                    className="w-20 h-20 bg-emerald-50 dark:bg-emerald-950/50 border-2 border-emerald-200 dark:border-emerald-800 rounded-full flex items-center justify-center mx-auto mb-6"
+                    className="w-20 h-20 bg-emerald-50 dark:bg-emerald-950/50 border-2 border-emerald-200 dark:border-emerald-800 rounded-full flex items-center justify-center mx-auto shadow-lg shadow-emerald-500/10"
                   >
                     <CheckCircle2 size={36} className="text-emerald-500" />
                   </motion.div>
-                  <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Account created!</h2>
-                  <p className="mt-2 text-slate-500 dark:text-slate-400 text-sm">
-                    Check your email to verify your account, then sign in.
-                  </p>
-                  <Link to="/login" className="mt-6 inline-block">
-                    <Button className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl px-8">
-                      Go to Sign In
-                      <ArrowRight size={16} className="ml-2" />
+
+                  <div>
+                    <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Account Created!</h2>
+                    <p className="mt-2 text-slate-500 dark:text-slate-400 text-sm leading-relaxed">
+                      We’ve sent a verification link to:
+                    </p>
+                    <div className="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900 rounded-xl text-blue-700 dark:text-blue-300 font-medium text-sm">
+                      <Mail size={14} />
+                      {form.email}
+                    </div>
+                    <p className="mt-3 text-slate-500 dark:text-slate-400 text-xs">
+                      Please click the link in your email to verify your account before logging in.
+                    </p>
+                  </div>
+
+                  {/* Resend button & status */}
+                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                    <p className="text-xs text-slate-400 dark:text-slate-500">Didn't receive the email?</p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleResend}
+                      disabled={resending || cooldown > 0}
+                      className="rounded-xl border-slate-200 dark:border-slate-800 text-xs font-medium gap-1.5"
+                    >
+                      {resending ? (
+                        <>
+                          <Loader2 size={13} className="animate-spin" />
+                          Sending...
+                        </>
+                      ) : cooldown > 0 ? (
+                        <>
+                          <RefreshCw size={13} className="animate-spin" />
+                          Resend in {cooldown}s
+                        </>
+                      ) : (
+                        <>
+                          <RefreshCw size={13} />
+                          Resend verification email
+                        </>
+                      )}
                     </Button>
-                  </Link>
+
+                    {resendStatus.message && (
+                      <p
+                        className={`text-xs mt-1.5 font-medium ${
+                          resendStatus.success ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'
+                        }`}
+                      >
+                        {resendStatus.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <Link to="/login" className="inline-block w-full">
+                      <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl h-11 font-medium shadow-md shadow-blue-500/20">
+                        Go to Sign In
+                        <ArrowRight size={16} className="ml-2" />
+                      </Button>
+                    </Link>
+                  </div>
                 </motion.div>
               ) : (
                 <motion.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>

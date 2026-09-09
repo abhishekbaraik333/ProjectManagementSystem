@@ -13,6 +13,7 @@ import {
   ChevronRight,
   Layers,
   Folder,
+  CheckCircle2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -192,9 +193,18 @@ export default function Sidebar({ collapsed, onToggle, onCreateProject }) {
               {user.username?.charAt(0)?.toUpperCase() || 'U'}
             </div>
             <div className="overflow-hidden min-w-0 flex-1">
-              <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
-                {user.fullName || user.username}
-              </p>
+              <div className="flex items-center gap-1.5">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                  {user.fullName || user.username}
+                </p>
+                {user.isEmailVerified ? (
+                  <CheckCircle2 size={13} className="text-emerald-500 shrink-0" title="Email verified" />
+                ) : (
+                  <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 font-medium shrink-0">
+                    Unverified
+                  </span>
+                )}
+              </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{user.email}</p>
             </div>
           </div>

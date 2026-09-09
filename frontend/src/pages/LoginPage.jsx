@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Eye, EyeOff, Zap, ArrowRight, Loader2 } from 'lucide-react'
+import { Eye, EyeOff, Zap, ArrowRight, Loader2, AlertCircle, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -10,19 +10,51 @@ import ThemeToggle from '@/components/ThemeToggle'
 
 export default function LoginPage() {
   const navigate = useNavigate()
-  const { login, isLoading, error, clearError } = useAuthStore()
+  const { login, resendVerificationEmail, isLoading, error, clearError } = useAuthStore()
   const [showPass, setShowPass] = useState(false)
   const [form, setForm] = useState({ email: '', password: '' })
+  const [isUnverified, setIsUnverified] = useState(false)
+  const [resending, setResending] = useState(false)
+  const [resendFeedback, setResendFeedback] = useState('')
+  const [cooldown, setCooldown] = useState(0)
+
+  useEffect(() => {
+    if (cooldown <= 0) return
+    const timer = setInterval(() => {
+      setCooldown((prev) => prev - 1)
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [cooldown])
 
   const handleChange = (e) => {
     clearError()
+    setIsUnverified(false)
+    setResendFeedback('')
     setForm((p) => ({ ...p, [e.target.name]: e.target.value }))
+  }
+
+  const handleResend = async () => {
+    if (cooldown > 0 || resending || !form.email) return
+    setResending(true)
+    setResendFeedback('')
+    const res = await resendVerificationEmail(form.email)
+    setResending(false)
+    if (res.success) {
+      setResendFeedback('Verification email sent! Check your inbox.')
+      setCooldown(60)
+    } else {
+      setResendFeedback(res.error || 'Failed to resend')
+    }
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     const result = await login(form)
-    if (result.success) navigate('/dashboard')
+    if (result.success) {
+      navigate('/dashboard')
+    } else if (result.isUnverified) {
+      setIsUnverified(true)
+    }
   }
 
   return (
@@ -126,9 +158,47 @@ export default function LoginPage() {
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
-                className="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm"
+                className={`border rounded-xl px-4 py-3 text-sm ${
+                  isUnverified
+                    ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 space-y-2'
+                    : 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300'
+                }`}
               >
-                {error}
+                <div className="flex items-start gap-2.5">
+                  <AlertCircle
+                    size={16}
+                    className={`shrink-0 mt-0.5 ${
+                      isUnverified ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400'
+                    }`}
+                  />
+                  <div className="flex-1 text-xs leading-relaxed">
+                    <p className="font-semibold text-sm">
+                      {isUnverified ? 'Email verification required' : 'Sign in failed'}
+                    </p>
+                    <p className="mt-0.5">{error}</p>
+                  </div>
+                </div>
+
+                {isUnverified && (
+                  <div className="flex items-center justify-between pt-2 border-t border-amber-200/60 dark:border-amber-800/60 text-xs">
+                    <span className="text-amber-700 dark:text-amber-400 text-[11px]">Didn't get the email?</span>
+                    {resendFeedback ? (
+                      <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-[11px]">
+                        {resendFeedback}
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleResend}
+                        disabled={resending || cooldown > 0}
+                        className="font-semibold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1 text-[11px]"
+                      >
+                        {resending && <RefreshCw size={11} className="animate-spin" />}
+                        {resending ? 'Sending...' : cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend verification link'}
+                      </button>
+                    )}
+                  </div>
+                )}
               </motion.div>
             )}
 

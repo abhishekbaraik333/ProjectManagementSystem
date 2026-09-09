@@ -73,7 +73,9 @@ const createTaskValidator = () => {
         .withMessage("Title is required"),
         body("description")
         .optional()
-        .trim()
+        .trim(),
+        body("assignedTo")
+        .optional()
     ]
 }
 
@@ -90,7 +92,9 @@ const updateTaskValidator = () => {
         body("status")
         .optional()
         .isIn(AvailableTaskStatus)
-        .withMessage("Invalid task status")
+        .withMessage("Invalid task status"),
+        body("assignedTo")
+        .optional()
     ]
 }
 

@@ -16,9 +16,19 @@ function Tooltip({
 }
 
 function TooltipTrigger({
+  asChild,
+  children,
+  render,
   ...props
 }) {
-  return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />;
+  const renderProp = render || (asChild ? children : undefined)
+  return (
+    <TooltipPrimitive.Trigger
+      data-slot="tooltip-trigger"
+      {...(renderProp ? { render: renderProp } : { children })}
+      {...props}
+    />
+  )
 }
 
 function TooltipContent({

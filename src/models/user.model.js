@@ -38,6 +38,13 @@ const userSchema = new Schema(
     emailVerificationToken: {
       type: String,
     },
+    lastEmailVerificationToken: {
+      type: String,
+    },
+    previousVerificationTokens: {
+      type: [String],
+      default: [],
+    },
     emailVerificationExpiry: {
       type: Date,
     },

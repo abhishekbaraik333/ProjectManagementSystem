@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { User } from "../models/user.model.js";
 import ApiResponse from "../utils/apiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -47,16 +48,21 @@ const registerUser = asyncHandler(async (req, res) => {
     await user.generateTemporaryToken();
 
   user.emailVerificationToken = hashedToken;
+  user.lastEmailVerificationToken = hashedToken;
+  user.previousVerificationTokens = [hashedToken];
   user.emailVerificationExpiry = tokenExpiry;
 
   await user.save({ validateBeforeSave: false });
+
+  const clientUrl =
+    process.env.CLIENT_URL || process.env.CORS_ORIGIN || "http://localhost:5173";
 
   await sendEmail({
     email: user?.email,
     subject: "Please verify your email",
     mailGenContent: emailVerificationMailgenContent(
       user?.username,
-      `${req.protocol}://${req.get("host")}/api/v1/auth/verify_email/${unHashedToken}`,
+      `${clientUrl}/verify-email/${unHashedToken}`,
     ),
   });
 
@@ -95,6 +101,13 @@ const loginUser = asyncHandler(async (req, res) => {
 
   if (!isPasswordValid) {
     throw new ApiError(400, "Incorrect password. Please try again.");
+  }
+
+  if (!user.isEmailVerified) {
+    throw new ApiError(
+      403,
+      "Please verify your email before logging in. Check your inbox for the verification link."
+    );
   }
   const { accessToken, refreshToken } = await generateAccessAndRefreshTokens(
     user._id,
@@ -164,11 +177,42 @@ const verifyEmail = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Email verification token is missing");
   }
 
+  const clientUrl =
+    process.env.CLIENT_URL || process.env.CORS_ORIGIN || "http://localhost:5173";
+
+  // If accessed directly in a browser (Accept: text/html), redirect to frontend verification route
+  const isHtmlRequest =
+    req.headers.accept && req.headers.accept.includes("text/html");
+  if (isHtmlRequest && !req.xhr) {
+    return res.redirect(`${clientUrl}/verify-email/${verificationToken}`);
+  }
+
   let hashedToken = crypto
     .createHash("sha256")
     .update(verificationToken)
     .digest("hex");
 
+  // 1. Check if a user with this token is already verified
+  const alreadyVerifiedUser = await User.findOne({
+    $or: [
+      { emailVerificationToken: hashedToken },
+      { lastEmailVerificationToken: hashedToken },
+      { previousVerificationTokens: hashedToken },
+    ],
+    isEmailVerified: true,
+  });
+
+  if (alreadyVerifiedUser) {
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        { isEmailVerified: true, alreadyVerified: true },
+        "Email is already verified. Please login."
+      )
+    );
+  }
+
+  // 2. Otherwise check for active valid token
   const user = await User.findOne({
     emailVerificationToken: hashedToken,
     emailVerificationExpiry: { $gt: Date.now() },
@@ -180,46 +224,71 @@ const verifyEmail = asyncHandler(async (req, res) => {
 
   user.emailVerificationExpiry = undefined;
   user.emailVerificationToken = undefined;
+  user.lastEmailVerificationToken = hashedToken;
+  if (!user.previousVerificationTokens) {
+    user.previousVerificationTokens = [];
+  }
+  if (!user.previousVerificationTokens.includes(hashedToken)) {
+    user.previousVerificationTokens.push(hashedToken);
+  }
 
   user.isEmailVerified = true;
-  await User.save({ validateBeforeSave: false });
+  await user.save({ validateBeforeSave: false });
 
   return res
     .status(200)
-    .json(new ApiResponse(200, { isEmailVerified: true }, "Email is verified"));
+    .json(new ApiResponse(200, { isEmailVerified: true, alreadyVerified: false }, "Email is verified"));
 });
 
 const resendEmailVerification = asyncHandler(async (req, res) => {
-  const user = await User.findById(req.user._id);
+  let user;
+
+  if (req.user?._id) {
+    user = await User.findById(req.user._id);
+  } else if (req.body?.email) {
+    user = await User.findOne({ email: req.body.email });
+  }
 
   if (!user) {
-    throw new ApiError(404, "User not found");
+    throw new ApiError(404, "User not found with this email address");
   }
 
   if (user.isEmailVerified) {
-    throw new ApiError(404, "Email is already verified");
+    throw new ApiError(400, "Email is already verified");
   }
 
   const { hashedToken, unHashedToken, tokenExpiry } =
     await user.generateTemporaryToken();
 
+  if (!user.previousVerificationTokens) {
+    user.previousVerificationTokens = [];
+  }
+  if (user.emailVerificationToken) {
+    user.previousVerificationTokens.push(user.emailVerificationToken);
+  }
+
   user.emailVerificationToken = hashedToken;
+  user.lastEmailVerificationToken = hashedToken;
+  user.previousVerificationTokens.push(hashedToken);
   user.emailVerificationExpiry = tokenExpiry;
 
   await user.save({ validateBeforeSave: false });
+
+  const clientUrl =
+    process.env.CLIENT_URL || process.env.CORS_ORIGIN || "http://localhost:5173";
 
   await sendEmail({
     email: user?.email,
     subject: "Please verify your email",
     mailGenContent: emailVerificationMailgenContent(
       user?.username,
-      `${req.protocol}://${req.get("host")}/api/v1/auth/verify_email/${unHashedToken}`,
+      `${clientUrl}/verify-email/${unHashedToken}`,
     ),
   });
 
   return res
     .status(200)
-    .json(new ApiResponse(200, {}, "Email has been sent to your email"));
+    .json(new ApiResponse(200, {}, "Verification email has been sent to your email"));
 });
 
 const refreshAccessToken = asyncHandler(async (req, res) => {
