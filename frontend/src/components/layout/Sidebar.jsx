@@ -94,7 +94,7 @@ export default function Sidebar({ collapsed, onToggle, onCreateProject }) {
           <TooltipTrigger asChild>
             <button
               onClick={onCreateProject}
-              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50/80 dark:hover:bg-blue-950/40 border border-dashed border-blue-200/80 dark:border-blue-900/60 transition-all ${
+              className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-md text-sm font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50/80 dark:hover:bg-blue-950/40 border border-dashed border-blue-200/80 dark:border-blue-900/60 transition-all ${
                 collapsed ? 'justify-center px-0' : ''
               }`}
             >
@@ -188,7 +188,7 @@ export default function Sidebar({ collapsed, onToggle, onCreateProject }) {
 
         {/* User profile card */}
         {!collapsed && user && (
-          <div className="flex items-center gap-2.5 p-2 rounded-xl bg-white dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 shadow-xs">
+          <div className="flex items-center gap-2.5 p-2.5 rounded-md bg-white dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 shadow-xs">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white text-xs font-bold shadow-xs shadow-blue-500/20 flex-shrink-0">
               {user.username?.charAt(0)?.toUpperCase() || 'U'}
             </div>
@@ -215,7 +215,7 @@ export default function Sidebar({ collapsed, onToggle, onCreateProject }) {
           <TooltipTrigger asChild>
             <button
               onClick={handleLogout}
-              className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-slate-600 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 hover:bg-rose-50/80 dark:hover:bg-rose-950/30 transition-colors ${
+              className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-slate-600 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 hover:bg-rose-50/80 dark:hover:bg-rose-950/30 transition-colors ${
                 collapsed ? 'justify-center px-0' : ''
               }`}
             >
@@ -236,7 +236,7 @@ function SidebarLink({ to, icon: Icon, label, active, collapsed, small = false, 
       <TooltipTrigger asChild>
         <Link
           to={to}
-          className={`inline-flex items-center gap-2.5 rounded-xl transition-all ${
+          className={`inline-flex items-center gap-2.5 rounded-md transition-all ${
             small ? 'px-2.5 py-1.5 text-[13px]' : 'px-3 py-2 text-sm'
           } font-medium ${
             active

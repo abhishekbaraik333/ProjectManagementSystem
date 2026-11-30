@@ -9,6 +9,24 @@ import {
   sendEmail,
 } from "../utils/mail.js";
 
+const getClientUrl = (req) => {
+  if (process.env.CLIENT_URL) {
+    return process.env.CLIENT_URL.trim().replace(/\/+$/, "");
+  }
+
+  const allowedOrigins = (process.env.CORS_ORIGIN || "")
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+
+  const requestOrigin = req?.get?.("origin")?.trim().replace(/\/+$/, "");
+  if (requestOrigin && allowedOrigins.includes(requestOrigin)) {
+    return requestOrigin;
+  }
+
+  return allowedOrigins[0] || "http://localhost:5173";
+};
+
 const generateAccessAndRefreshTokens = async (userId) => {
   try {
     const user = await User.findById(userId);
@@ -54,8 +72,7 @@ const registerUser = asyncHandler(async (req, res) => {
 
   await user.save({ validateBeforeSave: false });
 
-  const clientUrl =
-    process.env.CLIENT_URL || process.env.CORS_ORIGIN || "http://localhost:5173";
+  const clientUrl = getClientUrl(req);
 
   await sendEmail({
     email: user?.email,
@@ -177,8 +194,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Email verification token is missing");
   }
 
-  const clientUrl =
-    process.env.CLIENT_URL || process.env.CORS_ORIGIN || "http://localhost:5173";
+  const clientUrl = getClientUrl(req);
 
   // If accessed directly in a browser (Accept: text/html), redirect to frontend verification route
   const isHtmlRequest =
@@ -274,8 +290,7 @@ const resendEmailVerification = asyncHandler(async (req, res) => {
 
   await user.save({ validateBeforeSave: false });
 
-  const clientUrl =
-    process.env.CLIENT_URL || process.env.CORS_ORIGIN || "http://localhost:5173";
+  const clientUrl = getClientUrl(req);
 
   await sendEmail({
     email: user?.email,

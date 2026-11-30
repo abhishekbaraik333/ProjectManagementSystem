@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import useAuthStore from '@/store/authStore'
 import ThemeToggle from '@/components/ThemeToggle'
+import { toast } from 'sonner'
 
 export default function LoginPage() {
   const navigate = useNavigate()
@@ -158,7 +159,7 @@ export default function LoginPage() {
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
-                className={`border rounded-xl px-4 py-3 text-sm ${
+                className={`border rounded-md px-4 py-3.5 text-sm ${
                   isUnverified
                     ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 space-y-2'
                     : 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300'
@@ -212,14 +213,20 @@ export default function LoginPage() {
                 value={form.email}
                 onChange={handleChange}
                 required
-                className="h-11 border-slate-200 dark:border-slate-800 dark:bg-slate-900 dark:text-white focus:border-blue-500 rounded-xl"
+                className="h-11 px-3.5 border-slate-200 dark:border-slate-800 dark:bg-slate-900 dark:text-white focus:border-blue-500 rounded-md"
               />
             </div>
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label htmlFor="password" className="text-slate-700 dark:text-slate-200 font-medium">Password</Label>
-                <a href="#" className="text-sm text-blue-600 dark:text-blue-400 hover:underline">Forgot password?</a>
+                <button
+                  type="button"
+                  onClick={() => toast.info('Please contact your workspace admin or check your registration email for reset instructions.')}
+                  className="text-sm text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                >
+                  Forgot password?
+                </button>
               </div>
               <div className="relative">
                 <Input
@@ -230,7 +237,7 @@ export default function LoginPage() {
                   value={form.password}
                   onChange={handleChange}
                   required
-                  className="h-11 border-slate-200 dark:border-slate-800 dark:bg-slate-900 dark:text-white focus:border-blue-500 rounded-xl pr-10"
+                  className="h-11 pl-3.5 pr-10 border-slate-200 dark:border-slate-800 dark:bg-slate-900 dark:text-white focus:border-blue-500 rounded-md"
                 />
                 <button
                   type="button"
@@ -244,7 +251,7 @@ export default function LoginPage() {
 
             <Button
               type="submit"
-              className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-md shadow-blue-500/20 dark:shadow-blue-900/40 transition-all"
+              className="w-full h-11 px-5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-md shadow-md shadow-blue-500/20 dark:shadow-blue-900/40 transition-all"
               disabled={isLoading}
             >
               {isLoading ? (

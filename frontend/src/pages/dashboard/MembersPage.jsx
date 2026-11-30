@@ -121,7 +121,7 @@ export default function MembersPage() {
         {canManageMembers && (
           <Button
             onClick={() => setShowInvite(!showInvite)}
-            className="bg-blue-600 hover:bg-blue-700 text-white gap-2 font-semibold shadow-sm shadow-blue-500/20 rounded-xl"
+            className="bg-blue-600 hover:bg-blue-700 text-white gap-2 font-semibold shadow-sm shadow-blue-500/20 rounded-md px-4"
           >
             <UserPlus size={16} />
             Invite Member
@@ -140,7 +140,7 @@ export default function MembersPage() {
           >
             <form
               onSubmit={handleInvite}
-              className="p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-4"
+              className="p-6 rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-4"
             >
               <h3 className="font-bold text-slate-900 dark:text-white flex items-center gap-2 text-sm">
                 <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center text-blue-600 dark:text-blue-400">
@@ -155,11 +155,11 @@ export default function MembersPage() {
                     placeholder="colleague@company.com"
                     value={inviteEmail}
                     onChange={(e) => setInviteEmail(e.target.value)}
-                    className="bg-slate-50/80 dark:bg-slate-800/80 border-slate-200/90 dark:border-slate-700 focus:bg-white text-slate-900 dark:text-white rounded-xl shadow-2xs"
+                    className="bg-slate-50/80 dark:bg-slate-800/80 border-slate-200/90 dark:border-slate-700 focus:bg-white text-slate-900 dark:text-white rounded-md px-3.5 shadow-2xs"
                   />
                 </div>
                 <Select value={inviteRole} onValueChange={setInviteRole}>
-                  <SelectTrigger className="w-full sm:w-44 bg-slate-50/80 dark:bg-slate-800/80 border-slate-200/90 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl">
+                  <SelectTrigger className="w-full sm:w-44 bg-slate-50/80 dark:bg-slate-800/80 border-slate-200/90 dark:border-slate-700 text-slate-900 dark:text-white rounded-md">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700">
@@ -171,7 +171,7 @@ export default function MembersPage() {
                 <Button
                   type="submit"
                   disabled={isLoading}
-                  className="bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-xs shadow-blue-500/20 rounded-xl"
+                  className="bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-xs shadow-blue-500/20 rounded-md px-4"
                 >
                   {isLoading ? <Loader2 size={16} className="animate-spin" /> : 'Send Invite'}
                 </Button>
@@ -201,11 +201,11 @@ export default function MembersPage() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.05 }}
-              className="flex items-center justify-between p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-300 dark:hover:border-slate-700 shadow-xs hover:shadow-sm transition-all"
+              className="flex items-center justify-between px-5 py-4 rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-300 dark:hover:border-slate-700 shadow-xs hover:shadow-sm transition-all"
             >
               <div className="flex items-center gap-3.5">
                 {/* Avatar */}
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white text-sm font-bold shadow-xs shadow-blue-500/20 flex-shrink-0">
+                <div className="w-10 h-10 rounded-md bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white text-sm font-bold shadow-xs shadow-blue-500/20 flex-shrink-0">
                   {(member.user?.username || member.user?.fullName || 'U')
                     .charAt(0)
                     .toUpperCase()}
@@ -289,7 +289,7 @@ export default function MembersPage() {
         })}
 
         {members.length === 0 && (
-          <div className="text-center py-16 text-slate-400 dark:text-slate-500 bg-white dark:bg-slate-900/40 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
+          <div className="text-center py-16 text-slate-400 dark:text-slate-500 bg-white dark:bg-slate-900/40 rounded-lg border border-dashed border-slate-200 dark:border-slate-800">
             <Users size={36} className="mx-auto mb-3 opacity-40" />
             <p className="text-sm font-medium">No members found</p>
           </div>

@@ -175,7 +175,7 @@ export default function HomePage() {
             <Link to="/register">
               <Button
                 size="lg"
-                className="bg-blue-600 hover:bg-blue-700 text-white px-8 h-12 text-base shadow-lg shadow-blue-200 dark:shadow-blue-900/40 rounded-xl"
+                className="bg-blue-600 hover:bg-blue-700 text-white px-8 h-12 text-base shadow-lg shadow-blue-200 dark:shadow-blue-900/40 rounded-md"
               >
                 Start for free
                 <ArrowRight size={18} className="ml-2" />
@@ -184,7 +184,8 @@ export default function HomePage() {
             <Button
               size="lg"
               variant="outline"
-              className="border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/80 h-12 px-8 text-base rounded-xl transition-colors"
+              onClick={() => document.getElementById('demo-preview')?.scrollIntoView({ behavior: 'smooth' })}
+              className="border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/80 h-12 px-8 text-base rounded-md transition-colors"
             >
               <Play size={16} className="mr-2 fill-blue-600 dark:fill-blue-400 text-blue-600 dark:text-blue-400" />
               Watch demo
@@ -207,12 +208,13 @@ export default function HomePage() {
 
         {/* Hero Dashboard Mockup */}
         <motion.div
-          className="max-w-6xl mx-auto mt-16 relative z-10"
+          id="demo-preview"
+          className="max-w-6xl mx-auto mt-16 relative z-10 scroll-mt-24"
           initial={{ opacity: 0, y: 60 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.4, ease: 'easeOut' }}
         >
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E4ECFC] dark:border-slate-800 shadow-2xl shadow-blue-100/60 dark:shadow-slate-950/80 overflow-hidden transition-colors">
+          <div className="bg-white dark:bg-slate-900 rounded-lg border border-[#E4ECFC] dark:border-slate-800 shadow-2xl shadow-blue-100/60 dark:shadow-slate-950/80 overflow-hidden transition-colors">
             {/* Window Topbar */}
             <div className="bg-slate-900 dark:bg-slate-950 px-5 py-3.5 flex items-center justify-between border-b border-slate-800">
               <div className="flex items-center gap-3">
@@ -532,9 +534,9 @@ export default function HomePage() {
                   key={f.title}
                   variants={itemVariants}
                   whileHover={{ y: -4, boxShadow: '0 12px 32px rgba(37,99,235,0.15)' }}
-                  className="bg-white dark:bg-slate-900 border border-[#E4ECFC] dark:border-slate-800 rounded-2xl p-6 cursor-pointer transition-colors"
+                  className="bg-white dark:bg-slate-900 border border-[#E4ECFC] dark:border-slate-800 rounded-lg p-7 transition-colors"
                 >
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 ${f.color}`}>
+                  <div className={`w-10 h-10 rounded-md flex items-center justify-center mb-4 ${f.color}`}>
                     <Icon size={20} />
                   </div>
                   <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{f.title}</h3>
@@ -550,7 +552,7 @@ export default function HomePage() {
       <section className="py-20 px-6">
         <div className="max-w-4xl mx-auto">
           <motion.div
-            className="relative bg-gradient-to-br from-blue-600 to-blue-500 dark:from-blue-700 dark:to-indigo-800 rounded-3xl p-12 text-center overflow-hidden"
+            className="relative bg-gradient-to-br from-blue-600 to-blue-500 dark:from-blue-700 dark:to-indigo-800 rounded-xl p-12 text-center overflow-hidden"
             initial={{ opacity: 0, scale: 0.96 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
@@ -569,7 +571,7 @@ export default function HomePage() {
             <Link to="/register">
               <Button
                 size="lg"
-                className="bg-white text-blue-600 hover:bg-blue-50 font-semibold px-8 h-12 rounded-xl shadow-lg"
+                className="bg-white text-blue-600 hover:bg-blue-50 font-semibold px-8 h-12 rounded-md shadow-lg"
               >
                 Create free account
                 <ChevronRight size={18} className="ml-1" />

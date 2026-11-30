@@ -18,9 +18,9 @@ import {
   UserCheck,
   UserX,
   AlertCircle,
-  Layers,
   ChevronRight,
   Folder,
+  Calendar,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -51,41 +51,32 @@ import useProjectStore from '@/store/projectStore'
 import useAuthStore from '@/store/authStore'
 import TaskDetailModal from '@/components/TaskDetailModal'
 
+/* ── Column definitions (matching reference design) ── */
 const columns = [
   {
     id: 'todo',
-    label: 'To Do',
-    subtitle: 'Backlog and ready to start',
-    icon: Clock,
-    color: 'text-slate-700 dark:text-slate-200',
-    headerBadge: 'bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700',
-    iconColor: 'text-slate-500 dark:text-slate-400',
-    glowColor: 'from-slate-500/10 via-transparent to-transparent',
-    bgColor: 'bg-slate-100/70 dark:bg-slate-900/60 border-slate-200/90 dark:border-slate-800/90',
+    label: 'TO DO',
+    dotColor: 'bg-slate-400',
+    progressColor: 'from-slate-400 to-slate-500',
   },
   {
     id: 'in_progress',
-    label: 'In Progress',
-    subtitle: 'Currently being actively worked on',
-    icon: Loader2,
-    color: 'text-blue-700 dark:text-blue-300',
-    headerBadge: 'bg-blue-100 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-900',
-    iconColor: 'text-blue-600 dark:text-blue-400',
-    glowColor: 'from-blue-500/10 via-transparent to-transparent',
-    bgColor: 'bg-blue-50/40 dark:bg-blue-950/20 border-blue-100/80 dark:border-blue-900/40',
+    label: 'IN PROGRESS',
+    dotColor: 'bg-blue-500',
+    progressColor: 'from-blue-500 to-cyan-500',
   },
   {
     id: 'done',
-    label: 'Done',
-    subtitle: 'Completed and verified tasks',
-    icon: CheckCircle2,
-    color: 'text-emerald-700 dark:text-emerald-300',
-    headerBadge: 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900',
-    iconColor: 'text-emerald-600 dark:text-emerald-400',
-    glowColor: 'from-emerald-500/10 via-transparent to-transparent',
-    bgColor: 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-100/80 dark:border-emerald-900/40',
+    label: 'COMPLETED',
+    dotColor: 'bg-emerald-500',
+    progressColor: 'from-emerald-500 to-teal-400',
   },
 ]
+
+/* ── Status badge config for Done column cards ── */
+const statusBadge = {
+  done: { label: 'Completed', classes: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25' },
+}
 
 export default function ProjectBoardPage() {
   const { projectId } = useParams()
@@ -219,154 +210,149 @@ export default function ProjectBoardPage() {
     }
   }
 
-  const todoCount = getColumnTasks('todo').length
-  const inProgressCount = getColumnTasks('in_progress').length
-  const doneCount = getColumnTasks('done').length
-
   return (
-    <div className="h-full flex flex-col bg-slate-50/50 dark:bg-slate-950/40">
-      {/* Top Breadcrumb & Page Header */}
-      <div className="px-6 md:px-10 py-5 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/70 dark:bg-slate-900/40 backdrop-blur-md">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-              <Link to="/dashboard" className="hover:text-slate-900 dark:hover:text-white transition-colors flex items-center gap-1">
-                <Folder size={13} />
-                <span>Projects</span>
-              </Link>
-              <ChevronRight size={12} className="text-slate-400 dark:text-slate-600" />
-              <span className="font-semibold text-slate-800 dark:text-slate-200">
-                {currentProject?.name || 'Project'}
-              </span>
-            </div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                Task Board
-              </h1>
-              <div className="hidden md:flex items-center gap-2 text-xs font-semibold">
-                <span className="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80">
-                  {tasks.length} {tasks.length === 1 ? 'task' : 'tasks'}
-                </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-900/60">
-                  {inProgressCount} in progress
-                </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-900/60">
-                  {doneCount} done
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Action & Role Pill Bar */}
-          <div className="flex items-center gap-3">
-            {canCreateOrDelete && (
-              <Button
-                onClick={handleOpenCreateModal}
-                size="default"
-                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-sm hover:shadow-md hover:shadow-blue-500/10 gap-2 h-9 px-4 text-sm transition-all"
-              >
-                <Plus size={16} />
-                <span>Create Task (To Do)</span>
-              </Button>
-            )}
-
-            {currentUserRole === 'admin' && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200/90 dark:border-rose-900/80 shadow-2xs">
-                <ShieldCheck size={14} className="text-rose-600 dark:text-rose-400" />
-                Admin
-              </span>
-            )}
-            {currentUserRole === 'project_admin' && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200/90 dark:border-amber-900/80 shadow-2xs">
-                <Shield size={14} className="text-amber-600 dark:text-amber-400" />
-                Project Admin
-              </span>
-            )}
-            {isMemberOnly && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/90 dark:border-blue-900/80 shadow-2xs">
-                <User size={14} className="text-blue-600 dark:text-blue-400" />
-                Member
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Member Guidance Ribbon */}
-      {isMemberOnly && (
-        <div className="px-6 md:px-10 py-3 bg-blue-50/90 dark:bg-blue-950/40 border-b border-blue-100 dark:border-blue-900/50 flex items-center justify-between">
-          <div className="flex items-center gap-2.5 text-xs font-medium text-blue-800 dark:text-blue-200">
-            <Sparkles size={15} className="flex-shrink-0 text-blue-600 dark:text-blue-400" />
-            <span>
-              As a project member, you can move tasks that are <strong>assigned to you</strong> across In Progress and Done. Task creation starts exclusively at To Do by project admins.
+    <div className="h-full flex flex-col bg-[#0B1120] min-h-screen">
+      {/* ── Top Navigation / Breadcrumb Header ── */}
+      <div className="px-6 md:px-8 py-4 border-b border-white/[0.06] flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+            <Link to="/dashboard" className="hover:text-slate-300 transition-colors flex items-center gap-1">
+              <Folder size={13} />
+              <span>Projects</span>
+            </Link>
+            <ChevronRight size={12} className="text-slate-600" />
+            <span className="font-semibold text-slate-300">
+              {currentProject?.name || 'Project'}
             </span>
           </div>
         </div>
+
+        <div className="flex items-center gap-3">
+          {canCreateOrDelete && (
+            <Button
+              onClick={handleOpenCreateModal}
+              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-md shadow-sm gap-2 h-9 px-4 text-xs transition-all"
+            >
+              <Plus size={15} />
+              <span>New Task</span>
+            </Button>
+          )}
+
+          {/* Role badge */}
+          {currentUserRole === 'admin' && (
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-400 border border-rose-500/20">
+              <ShieldCheck size={13} />
+              Admin
+            </span>
+          )}
+          {currentUserRole === 'project_admin' && (
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20">
+              <Shield size={13} />
+              Project Admin
+            </span>
+          )}
+          {isMemberOnly && (
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20">
+              <User size={13} />
+              Member
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* ── Member guidance ribbon ── */}
+      {isMemberOnly && (
+        <div className="px-6 md:px-8 py-2.5 bg-blue-500/5 border-b border-blue-500/10 flex items-center gap-2.5">
+          <Sparkles size={14} className="text-blue-400 flex-shrink-0" />
+          <span className="text-[11px] text-blue-300/80">
+            As a member, you can move tasks <strong className="text-blue-300">assigned to you</strong> to In Progress and Done.
+          </span>
+        </div>
       )}
 
-      {/* Action Error Banner */}
+      {/* ── Action Error Banner ── */}
       {actionError && (
-        <div className="px-6 md:px-10 py-2.5 bg-rose-50 dark:bg-rose-950/50 border-b border-rose-200/90 dark:border-rose-900/70 flex items-center justify-between">
-          <p className="text-xs font-medium text-rose-700 dark:text-rose-300 flex items-center gap-2">
+        <div className="px-6 md:px-8 py-2.5 bg-rose-500/8 border-b border-rose-500/15 flex items-center justify-between">
+          <p className="text-xs text-rose-400 flex items-center gap-2">
             <AlertCircle size={14} />
             <span>{actionError}</span>
           </p>
-          <button onClick={() => setActionError('')} className="text-xs font-semibold text-rose-600 hover:underline">
+          <button onClick={() => setActionError('')} className="text-xs font-semibold text-rose-400 hover:text-rose-300 transition-colors">
             Dismiss
           </button>
         </div>
       )}
 
-      {/* Kanban Board Container */}
-      <div className="flex-1 overflow-x-auto p-6 md:p-10">
-        <div className="flex gap-6 h-full min-w-[920px]">
+      {/* ── Kanban Board ── */}
+      <div className="flex-1 overflow-x-auto px-6 md:px-8 py-6">
+        <div className="flex gap-5 h-full min-w-[920px]">
           {columns.map((column) => {
             const columnTasks = getColumnTasks(column.id)
             const isTodo = column.id === 'todo'
-            const Icon = column.icon
 
             return (
               <div
                 key={column.id}
-                className={`flex-1 flex flex-col rounded-2xl ${column.bgColor} border shadow-sm min-w-[300px] max-w-[420px] transition-all`}
+                className="flex-1 flex flex-col min-w-[300px] max-w-[420px]"
               >
-                {/* Column Header */}
-                <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center bg-white dark:bg-slate-800 shadow-2xs border border-slate-200/80 dark:border-slate-700/80 ${column.iconColor}`}>
-                      <Icon size={16} />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className={`text-sm font-bold tracking-tight ${column.color}`}>
-                          {column.label}
-                        </h3>
-                        <span className={`text-xs font-bold px-2 py-0.5 rounded-full border shadow-2xs ${column.headerBadge}`}>
-                          {columnTasks.length}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                        {column.subtitle}
-                      </p>
-                    </div>
+                {/* ── Column Header ── */}
+                <div className="flex items-center justify-between mb-4 px-1">
+                  <div className="flex items-center gap-2.5">
+                    <div className={`w-2.5 h-2.5 rounded-full ${column.dotColor}`} />
+                    <h3 className="text-xs font-bold tracking-widest text-slate-400 uppercase">
+                      {column.label}
+                    </h3>
+                    <span className="text-[11px] font-bold text-slate-500 bg-slate-800/80 px-2 py-0.5 rounded-md min-w-[22px] text-center">
+                      {columnTasks.length}
+                    </span>
                   </div>
 
-                  {/* ONLY the To Do column has the Add button */}
-                  {isTodo && canCreateOrDelete && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={handleOpenCreateModal}
-                      className="w-8 h-8 text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-white dark:hover:bg-slate-800 rounded-xl transition-all shadow-2xs"
-                      title="Add task to To Do"
-                    >
-                      <Plus size={16} />
-                    </Button>
-                  )}
+                  <div className="flex items-center gap-1">
+                    {isTodo && canCreateOrDelete && (
+                      <button
+                        onClick={handleOpenCreateModal}
+                        className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-500 hover:text-blue-400 hover:bg-slate-800 transition-all"
+                        title="Add task"
+                      >
+                        <Plus size={15} />
+                      </button>
+                    )}
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          className="w-7 h-7 flex items-center justify-center rounded-md text-slate-500 hover:text-slate-200 hover:bg-slate-800 transition-all cursor-pointer"
+                          title="Column actions"
+                        >
+                          <MoreHorizontal size={15} />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent
+                        align="end"
+                        className="bg-[#131B2E] border-white/[0.08] shadow-xl min-w-[160px] p-1.5 rounded-md"
+                      >
+                        {isTodo && canCreateOrDelete && (
+                          <DropdownMenuItem
+                            onClick={handleOpenCreateModal}
+                            className="text-xs text-slate-200"
+                          >
+                            <Plus size={13} />
+                            New Task
+                          </DropdownMenuItem>
+                        )}
+                        <DropdownMenuItem
+                          onClick={() => fetchTasks(projectId)}
+                          className="text-xs text-slate-200"
+                        >
+                          <Loader2 size={13} />
+                          Refresh Tasks
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
                 </div>
 
-                {/* Column Cards Stream */}
-                <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
+                {/* ── Column Cards ── */}
+                <div className="flex-1 overflow-y-auto space-y-3 pr-1">
                   <AnimatePresence>
                     {columnTasks.map((task) => (
                       <TaskCard
@@ -382,46 +368,43 @@ export default function ProjectBoardPage() {
                     ))}
                   </AnimatePresence>
 
-                  {/* Empty States per column */}
+                  {/* ── Empty States ── */}
                   {columnTasks.length === 0 && (
                     isTodo ? (
-                      /* To Do Empty State: Inviting button to create */
                       canCreateOrDelete ? (
                         <button
                           onClick={handleOpenCreateModal}
-                          className="w-full py-12 flex flex-col items-center justify-center gap-2.5 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-all rounded-2xl border-2 border-dashed border-slate-300/80 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-700 hover:bg-white/60 dark:hover:bg-slate-900/60 p-6"
+                          className="w-full py-12 flex flex-col items-center justify-center gap-3 text-slate-500 hover:text-blue-400 transition-all rounded-lg border border-dashed border-slate-700/60 hover:border-blue-500/40 hover:bg-blue-500/5 cursor-pointer"
                         >
-                          <div className="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-200/80 dark:border-blue-900/60">
+                          <div className="w-10 h-10 rounded-full bg-blue-500/10 text-blue-400 flex items-center justify-center border border-blue-500/20">
                             <Plus size={20} />
                           </div>
                           <div className="text-center">
-                            <p className="text-sm font-bold text-slate-700 dark:text-slate-300">No tasks in To Do</p>
-                            <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Click to create and assign a new task</p>
+                            <p className="text-sm font-semibold text-slate-400">No tasks yet</p>
+                            <p className="text-[11px] text-slate-600 mt-0.5">Click to create a new task</p>
                           </div>
                         </button>
                       ) : (
-                        <div className="w-full py-12 flex flex-col items-center justify-center text-center p-6 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800/80">
-                          <Clock size={22} className="text-slate-400/60 mb-2" />
-                          <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">To Do is empty</p>
-                          <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Tasks created by admins will appear here</p>
+                        <div className="w-full py-12 flex flex-col items-center justify-center text-center p-6 rounded-lg border border-dashed border-slate-800/80">
+                          <Clock size={20} className="text-slate-600 mb-2" />
+                          <p className="text-xs font-semibold text-slate-500">No tasks in To Do</p>
+                          <p className="text-[11px] text-slate-600 mt-0.5">Tasks created by admins will appear here</p>
                         </div>
                       )
                     ) : column.id === 'in_progress' ? (
-                      /* In Progress Empty State: Calm informative message, NO add button */
-                      <div className="w-full py-14 flex flex-col items-center justify-center text-center p-6 rounded-2xl border border-dashed border-slate-200/80 dark:border-slate-800/80 bg-white/30 dark:bg-slate-900/30">
-                        <Loader2 size={24} className="text-blue-500/40 mb-2.5" />
-                        <p className="text-xs font-bold text-slate-700 dark:text-slate-300">No tasks in progress</p>
-                        <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1 max-w-[200px] leading-relaxed">
-                          Assigned members move their tasks here from To Do when they begin work.
+                      <div className="w-full py-14 flex flex-col items-center justify-center text-center p-6 rounded-lg border border-dashed border-slate-800/60">
+                        <Loader2 size={20} className="text-blue-500/30 mb-2.5" />
+                        <p className="text-xs font-semibold text-slate-500">No tasks in progress</p>
+                        <p className="text-[11px] text-slate-600 mt-1 max-w-[200px] leading-relaxed">
+                          Assigned members move tasks here when they begin work.
                         </p>
                       </div>
                     ) : (
-                      /* Done Empty State: Calm celebratory message, NO add button */
-                      <div className="w-full py-14 flex flex-col items-center justify-center text-center p-6 rounded-2xl border border-dashed border-slate-200/80 dark:border-slate-800/80 bg-white/30 dark:bg-slate-900/30">
-                        <CheckCircle2 size={24} className="text-emerald-500/40 mb-2.5" />
-                        <p className="text-xs font-bold text-slate-700 dark:text-slate-300">No completed tasks yet</p>
-                        <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1 max-w-[200px] leading-relaxed">
-                          Tasks finished by assigned members will be moved and shown here.
+                      <div className="w-full py-14 flex flex-col items-center justify-center text-center p-6 rounded-lg border border-dashed border-slate-800/60">
+                        <CheckCircle2 size={20} className="text-emerald-500/30 mb-2.5" />
+                        <p className="text-xs font-semibold text-slate-500">No completed tasks</p>
+                        <p className="text-[11px] text-slate-600 mt-1 max-w-[200px] leading-relaxed">
+                          Finished tasks will appear here.
                         </p>
                       </div>
                     )
@@ -433,7 +416,7 @@ export default function ProjectBoardPage() {
         </div>
       </div>
 
-      {/* Task Detail Modal */}
+      {/* ── Task Detail Modal ── */}
       <TaskDetailModal
         task={selectedTask}
         projectId={projectId}
@@ -450,26 +433,26 @@ export default function ProjectBoardPage() {
         }}
       />
 
-      {/* Create Task Dialog (Strictly at To Do Stage) */}
+      {/* ── Create Task Dialog ── */}
       <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
-        <DialogContent className="sm:max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 rounded-2xl">
+        <DialogContent className="sm:max-w-lg bg-[#0F1729] border border-white/[0.08] shadow-2xl p-6 sm:p-7 rounded-lg sm:max-w-lg gap-0 text-left">
           <DialogHeader className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-blue-600 dark:text-blue-400">
+            <div className="flex items-center gap-2 text-xs font-semibold text-blue-400">
               <Clock size={14} />
               <span>Created at To Do stage</span>
             </div>
-            <DialogTitle className="text-xl font-bold text-slate-900 dark:text-white">
+            <DialogTitle className="text-xl font-bold text-white">
               Create New Task
             </DialogTitle>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              New tasks are initiated in To Do. Once assigned, only the assigned member can move it to In Progress and Done.
+            <p className="text-xs text-slate-500">
+              New tasks start in To Do. Only the assigned member can move it forward.
             </p>
           </DialogHeader>
 
-          <form onSubmit={handleCreateTask} className="space-y-4 pt-3">
+          <form onSubmit={handleCreateTask} className="space-y-4 pt-4">
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                Task Title <span className="text-rose-500">*</span>
+              <Label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                Task Title <span className="text-rose-400">*</span>
               </Label>
               <Input
                 value={createTitle}
@@ -477,12 +460,12 @@ export default function ProjectBoardPage() {
                 placeholder="e.g. Implement user authentication flow"
                 required
                 autoFocus
-                className="bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 rounded-xl h-10 text-sm font-medium"
+                className="bg-slate-800/60 border-white/[0.08] rounded-md h-10 px-3.5 text-sm font-medium text-white placeholder:text-slate-600 focus:border-blue-500/50"
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+              <Label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                 Description
               </Label>
               <Textarea
@@ -490,22 +473,22 @@ export default function ProjectBoardPage() {
                 onChange={(e) => setCreateDescription(e.target.value)}
                 placeholder="Describe objectives, acceptance criteria, and details..."
                 rows={3}
-                className="bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 rounded-xl resize-none text-sm leading-relaxed"
+                className="bg-slate-800/60 border-white/[0.08] rounded-md px-3.5 py-2.5 resize-none text-sm leading-relaxed text-white placeholder:text-slate-600 focus:border-blue-500/50"
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center justify-between">
+              <Label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
                 <span>Assign To</span>
-                <span className="text-[11px] font-normal text-slate-400">Optional</span>
+                <span className="text-[10px] font-normal text-slate-600 normal-case">Optional</span>
               </Label>
               <Select value={createAssignee} onValueChange={setCreateAssignee}>
-                <SelectTrigger className="bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 rounded-xl text-sm h-11 px-3">
+                <SelectTrigger className="bg-slate-800/60 border-white/[0.08] rounded-md text-sm h-11 px-3.5 text-white">
                   <SelectValue placeholder="Select an assignee" />
                 </SelectTrigger>
-                <SelectContent className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 max-h-56 shadow-xl">
+                <SelectContent className="bg-[#131B2E] border-white/[0.08] max-h-56 shadow-xl">
                   <SelectItem value="unassigned">
-                    <div className="flex items-center gap-2 py-1 text-slate-500 dark:text-slate-400">
+                    <div className="flex items-center gap-2 py-1 text-slate-400">
                       <UserX size={14} />
                       <span className="text-xs font-medium">Leave Unassigned</span>
                     </div>
@@ -517,24 +500,24 @@ export default function ProjectBoardPage() {
                       <SelectItem key={u._id} value={u._id}>
                         <div className="flex items-center justify-between gap-4 py-1 w-full min-w-[240px]">
                           <div className="flex items-center gap-2">
-                            <div className="w-6 h-6 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white text-[10px] font-bold shadow-xs">
+                            <div className="w-6 h-6 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white text-[10px] font-bold">
                               {(u.username || u.fullName || 'U').charAt(0).toUpperCase()}
                             </div>
                             <div className="text-left">
-                              <p className="text-xs font-semibold text-slate-900 dark:text-white leading-tight">
+                              <p className="text-xs font-semibold text-white leading-tight">
                                 {u.fullName || u.username}
                               </p>
-                              <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                              <p className="text-[10px] text-slate-500">
                                 @{u.username}
                               </p>
                             </div>
                           </div>
                           <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider ${
                             m.role === 'admin'
-                              ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300'
+                              ? 'bg-rose-500/15 text-rose-400'
                               : m.role === 'project_admin'
-                              ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
-                              : 'bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300'
+                              ? 'bg-amber-500/15 text-amber-400'
+                              : 'bg-blue-500/15 text-blue-400'
                           }`}>
                             {m.role === 'project_admin' ? 'P. Admin' : m.role}
                           </span>
@@ -544,7 +527,7 @@ export default function ProjectBoardPage() {
                   })}
                 </SelectContent>
               </Select>
-              <p className="text-[11px] text-slate-400 dark:text-slate-500 pt-0.5">
+              <p className="text-[11px] text-slate-600 pt-0.5">
                 {currentUserRole === 'admin'
                   ? 'Admins can assign tasks to Admins, Project Admins, and Members.'
                   : 'Project Admins can assign tasks to Members only.'}
@@ -556,14 +539,14 @@ export default function ProjectBoardPage() {
                 type="button"
                 variant="outline"
                 onClick={() => setShowCreateModal(false)}
-                className="rounded-xl h-10 px-4 text-xs font-medium"
+                className="rounded-md h-10 px-4 text-xs font-medium border-white/[0.08] text-slate-400 hover:text-white hover:bg-slate-800"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={isSubmittingTask || !createTitle.trim()}
-                className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold gap-1.5 h-10 px-5 text-xs shadow-sm"
+                className="bg-blue-600 hover:bg-blue-700 text-white rounded-md font-semibold gap-1.5 h-10 px-5 text-xs"
               >
                 {isSubmittingTask ? <Loader2 size={14} className="animate-spin" /> : <Plus size={15} />}
                 <span>Create Task</span>
@@ -576,6 +559,10 @@ export default function ProjectBoardPage() {
   )
 }
 
+
+/* ════════════════════════════════════════════════════════════════════
+   TaskCard — Inspired by the reference Kanban design
+   ════════════════════════════════════════════════════════════════════ */
 function TaskCard({ task, canDelete = true, currentUser, currentUserRole, onClick, onStatusChange, onDelete }) {
   const subtaskCount = task.subtasks?.length || 0
   const completedSubtasks = task.subtasks?.filter((s) => s.isCompleted)?.length || 0
@@ -589,178 +576,221 @@ function TaskCard({ task, canDelete = true, currentUser, currentUserRole, onClic
   const canMoveToProgressOrDone = isAssignedToMe
   const canMoveToTodo = isAssignedToMe || currentUserRole === 'admin' || currentUserRole === 'project_admin'
 
+  // Short task ID from last 3 chars of mongo id
+  const shortId = `#TSK-${task._id.slice(-3).toUpperCase()}`
+
+  // Status-specific badge for done column
+  const isDone = task.status === 'done'
+  const isInProgress = task.status === 'in_progress'
+
+  // Progress bar color
+  const progressBarColor = isDone
+    ? 'from-emerald-500 to-teal-400'
+    : isInProgress
+    ? 'from-blue-500 to-cyan-500'
+    : 'from-blue-600 to-indigo-500'
+
+  // Format date
+  const createdDate = task.createdAt
+    ? new Date(task.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+    : null
+
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, scale: 0.96 }}
-      animate={{ opacity: 1, scale: 1 }}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
       whileHover={{ y: -2 }}
       transition={{ duration: 0.15 }}
-      className={`group p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border transition-all cursor-pointer shadow-xs hover:shadow-md ${
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onClick?.()
+        }
+      }}
+      className={`group p-4.5 rounded-lg cursor-pointer transition-all border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
         isAssignedToMe
-          ? 'border-blue-400/90 dark:border-blue-700/80 ring-2 ring-blue-500/20 shadow-blue-500/5'
-          : 'border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+          ? 'bg-[#111B2E] border-blue-500/30 ring-1 ring-blue-500/10'
+          : 'bg-[#111827] border-white/[0.06] hover:border-white/[0.12]'
       }`}
       onClick={onClick}
     >
-      {/* Title & Quick Actions Row */}
-      <div className="flex items-start justify-between gap-2 mb-2">
-        <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-          {task.title}
-        </h4>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
+      {/* ── Top row: Status/Category badge + Task ID + More menu ── */}
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-2 flex-wrap">
+          {isDone && (
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
+              Completed
+            </span>
+          )}
+          {isInProgress && (
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-400 border border-blue-500/20">
+              In Progress
+            </span>
+          )}
+          {isAssignedToMe && !isDone && (
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+              You
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <span className="text-[10px] font-mono font-semibold text-slate-600">
+            {shortId}
+          </span>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                onClick={(e) => e.stopPropagation()}
+                className="opacity-0 group-hover:opacity-100 w-6 h-6 flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-300 hover:bg-slate-800 transition-all flex-shrink-0"
+                title="Move or manage task"
+              >
+                <MoreHorizontal size={14} />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              className="bg-[#131B2E] border-white/[0.08] shadow-2xl min-w-[180px] p-1.5 rounded-md"
               onClick={(e) => e.stopPropagation()}
-              className="opacity-60 group-hover:opacity-100 w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex-shrink-0"
-              title="Move or manage task"
             >
-              <MoreHorizontal size={15} />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="end"
-            className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 shadow-xl min-w-[180px] p-1 rounded-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {task.status !== 'todo' && (
-              <DropdownMenuItem
-                disabled={!canMoveToTodo}
-                onClick={() => {
-                  if (!canMoveToTodo) return
-                  onStatusChange(task._id, 'todo')
-                }}
-                className={`text-xs py-2 px-3 rounded-lg ${!canMoveToTodo ? 'opacity-50 cursor-not-allowed' : ''}`}
-              >
-                <div className="flex items-center justify-between w-full">
-                  <span>Move to To Do</span>
-                  {!canMoveToTodo && <Lock size={12} className="text-slate-400" />}
-                </div>
-              </DropdownMenuItem>
-            )}
-            {task.status !== 'in_progress' && (
-              <DropdownMenuItem
-                disabled={!canMoveToProgressOrDone}
-                onClick={() => {
-                  if (!canMoveToProgressOrDone) return
-                  onStatusChange(task._id, 'in_progress')
-                }}
-                className={`text-xs py-2 px-3 rounded-lg ${!canMoveToProgressOrDone ? 'opacity-50 cursor-not-allowed' : ''}`}
-                title={!canMoveToProgressOrDone ? (hasAssignee ? `Only @${task.assignedTo?.username} can move this` : 'Task must be assigned first') : ''}
-              >
-                <div className="flex items-center justify-between w-full gap-2">
-                  <span>Move to In Progress</span>
-                  {!canMoveToProgressOrDone && <Lock size={12} className="text-amber-500" />}
-                </div>
-              </DropdownMenuItem>
-            )}
-            {task.status !== 'done' && (
-              <DropdownMenuItem
-                disabled={!canMoveToProgressOrDone}
-                onClick={() => {
-                  if (!canMoveToProgressOrDone) return
-                  onStatusChange(task._id, 'done')
-                }}
-                className={`text-xs py-2 px-3 rounded-lg ${!canMoveToProgressOrDone ? 'opacity-50 cursor-not-allowed' : ''}`}
-                title={!canMoveToProgressOrDone ? (hasAssignee ? `Only @${task.assignedTo?.username} can move this` : 'Task must be assigned first') : ''}
-              >
-                <div className="flex items-center justify-between w-full gap-2">
-                  <span>Move to Done</span>
-                  {!canMoveToProgressOrDone && <Lock size={12} className="text-amber-500" />}
-                </div>
-              </DropdownMenuItem>
-            )}
-            {canDelete && (
-              <DropdownMenuItem
-                className="text-rose-600 focus:text-rose-600 focus:bg-rose-50 dark:focus:bg-rose-950/40 text-xs py-2 px-3 rounded-lg mt-1 border-t border-slate-100 dark:border-slate-700/60"
-                onClick={onDelete}
-              >
-                Delete Task
-              </DropdownMenuItem>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
+              {task.status !== 'todo' && (
+                <DropdownMenuItem
+                  disabled={!canMoveToTodo}
+                  onClick={() => canMoveToTodo && onStatusChange(task._id, 'todo')}
+                  className={`text-xs py-2 px-3 rounded-lg text-slate-300 ${!canMoveToTodo ? 'opacity-40 cursor-not-allowed' : ''}`}
+                >
+                  <div className="flex items-center justify-between w-full">
+                    <span>Move to To Do</span>
+                    {!canMoveToTodo && <Lock size={11} className="text-slate-600" />}
+                  </div>
+                </DropdownMenuItem>
+              )}
+              {task.status !== 'in_progress' && (
+                <DropdownMenuItem
+                  disabled={!canMoveToProgressOrDone}
+                  onClick={() => canMoveToProgressOrDone && onStatusChange(task._id, 'in_progress')}
+                  className={`text-xs py-2 px-3 rounded-lg text-slate-300 ${!canMoveToProgressOrDone ? 'opacity-40 cursor-not-allowed' : ''}`}
+                >
+                  <div className="flex items-center justify-between w-full gap-2">
+                    <span>Move to In Progress</span>
+                    {!canMoveToProgressOrDone && <Lock size={11} className="text-amber-500/60" />}
+                  </div>
+                </DropdownMenuItem>
+              )}
+              {task.status !== 'done' && (
+                <DropdownMenuItem
+                  disabled={!canMoveToProgressOrDone}
+                  onClick={() => canMoveToProgressOrDone && onStatusChange(task._id, 'done')}
+                  className={`text-xs py-2 px-3 rounded-lg text-slate-300 ${!canMoveToProgressOrDone ? 'opacity-40 cursor-not-allowed' : ''}`}
+                >
+                  <div className="flex items-center justify-between w-full gap-2">
+                    <span>Move to Done</span>
+                    {!canMoveToProgressOrDone && <Lock size={11} className="text-amber-500/60" />}
+                  </div>
+                </DropdownMenuItem>
+              )}
+              {canDelete && (
+                <DropdownMenuItem
+                  className="text-rose-400 focus:text-rose-300 focus:bg-rose-500/10 text-xs py-2 px-3 rounded-lg mt-1 border-t border-white/[0.05]"
+                  onClick={onDelete}
+                >
+                  Delete Task
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
 
-      {/* Description Preview */}
+      {/* ── Title ── */}
+      <h4 className={`text-sm font-bold leading-snug mb-1.5 transition-colors ${
+        isDone
+          ? 'text-slate-400 line-through decoration-slate-600'
+          : 'text-slate-100 group-hover:text-white'
+      }`}>
+        {task.title}
+      </h4>
+
+      {/* ── Description ── */}
       {task.description && (
-        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 line-clamp-2 mb-3 leading-relaxed">
+        <p className="text-xs text-slate-500 line-clamp-2 mb-3 leading-relaxed">
           {task.description}
         </p>
       )}
 
-      {/* Subtasks Progress */}
+      {/* ── Subtasks progress ── */}
       {subtaskCount > 0 && (
-        <div className="space-y-1.5 mb-3 bg-slate-50 dark:bg-slate-800/50 p-2 rounded-xl border border-slate-200/60 dark:border-slate-700/40">
-          <div className="flex items-center justify-between text-[11px] font-medium text-slate-600 dark:text-slate-400">
-            <span className="flex items-center gap-1.5">
-              <ListChecks size={13} className="text-blue-600 dark:text-blue-400" />
-              <span>Subtasks</span>
+        <div className="mb-3 space-y-1.5">
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="flex items-center gap-1.5 text-slate-500 font-medium">
+              <ListChecks size={12} className={isDone ? 'text-emerald-400' : 'text-blue-400'} />
+              <span>{isDone && completedSubtasks === subtaskCount ? 'All done' : 'Subtasks'}</span>
             </span>
-            <span className="font-semibold">{completedSubtasks}/{subtaskCount}</span>
+            <span className={`font-bold ${
+              isDone ? 'text-emerald-400' : completedSubtasks === subtaskCount ? 'text-emerald-400' : 'text-slate-400'
+            }`}>
+              {completedSubtasks}/{subtaskCount}
+            </span>
           </div>
-          <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+          <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 transition-all duration-300"
+              className={`h-full rounded-full bg-gradient-to-r ${progressBarColor} transition-all duration-300`}
               style={{ width: `${(completedSubtasks / subtaskCount) * 100}%` }}
             />
           </div>
         </div>
       )}
 
-      {/* Metadata and Tracking */}
-      <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400 dark:text-slate-500 mb-3 pt-1">
-        <span className="truncate">
-          by <span className="font-semibold text-slate-600 dark:text-slate-400">@{task.createdBy?.username || 'user'}</span>
-        </span>
-        {task.lastMovedBy && (
-          <span className="flex items-center gap-1 text-blue-600/90 dark:text-blue-400/90 font-medium truncate">
-            <ArrowRightLeft size={11} />
-            <span>@{task.lastMovedBy.username}</span>
-          </span>
-        )}
-      </div>
+      {/* ── Completed date for done tasks ── */}
+      {isDone && (
+        <p className="text-[11px] text-slate-600 mb-3 font-medium">
+          Done {createdDate ? `• ${createdDate}` : 'recently'}
+        </p>
+      )}
 
-      {/* Footer / Assignee Badge */}
-      <div className="flex items-center justify-between pt-2.5 border-t border-slate-100 dark:border-slate-800/80">
-        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+      {/* ── Footer: Attachments, Date, Assignee avatar ── */}
+      <div className="flex items-center justify-between pt-2.5 border-t border-white/[0.04]">
+        <div className="flex items-center gap-3 text-[11px] text-slate-600">
           {attachmentCount > 0 && (
-            <span className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md text-[11px] font-medium">
-              <Paperclip size={12} />
+            <span className="flex items-center gap-1 font-medium">
+              <Paperclip size={11} />
               {attachmentCount}
+            </span>
+          )}
+          {createdDate && !isDone && (
+            <span className="flex items-center gap-1 font-medium">
+              <Calendar size={11} />
+              {createdDate}
             </span>
           )}
         </div>
 
-        {/* Assignee display */}
+        {/* ── Assignee avatar ── */}
         {task.assignedTo ? (
-          isAssignedToMe ? (
-            <div
-              className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 border border-blue-200/90 dark:border-blue-900/80 text-xs font-bold shadow-2xs"
-              title={`Assigned to you (@${task.assignedTo.username})`}
-            >
-              <div className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
-              <span>Assigned to you</span>
-            </div>
-          ) : (
-            <div
-              className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-100/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 text-xs font-medium max-w-[160px]"
-              title={`Assigned to ${task.assignedTo.fullName || task.assignedTo.username} (@${task.assignedTo.username})`}
-            >
-              <div className="w-5 h-5 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-[10px] font-bold flex-shrink-0">
-                {(task.assignedTo.username || 'U').charAt(0).toUpperCase()}
-              </div>
-              <span className="truncate">@{task.assignedTo.username}</span>
-            </div>
-          )
+          <div
+            className={`w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold flex-shrink-0 ring-2 ${
+              isAssignedToMe
+                ? 'bg-gradient-to-br from-blue-500 to-cyan-500 text-white ring-blue-500/30'
+                : 'bg-gradient-to-br from-indigo-500 to-purple-600 text-white ring-purple-500/20'
+            }`}
+            title={`Assigned to ${task.assignedTo.fullName || task.assignedTo.username} (@${task.assignedTo.username})`}
+          >
+            {(task.assignedTo.username || task.assignedTo.fullName || 'U').charAt(0).toUpperCase()}
+            {isAssignedToMe && (
+              <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 rounded-full border-2 border-[#111827]" />
+            )}
+          </div>
         ) : (
           <div
-            className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-800/40 px-2.5 py-1 rounded-full border border-dashed border-slate-300 dark:border-slate-700"
-            title="Unassigned task"
+            className="w-7 h-7 rounded-full flex items-center justify-center text-slate-600 border border-dashed border-slate-700 flex-shrink-0"
+            title="Unassigned"
           >
             <UserX size={12} />
-            <span>Unassigned</span>
           </div>
         )}
       </div>

@@ -41,7 +41,7 @@ export default function CreateProjectModal({ open, onOpenChange }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 shadow-xl rounded-2xl p-6">
+      <DialogContent className="sm:max-w-md bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 shadow-xl rounded-lg p-6 sm:p-7">
         <DialogHeader className="space-y-1.5">
           <DialogTitle className="flex items-center gap-2.5 text-lg font-bold text-slate-900 dark:text-white">
             <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center text-blue-600 dark:text-blue-400">
@@ -64,7 +64,7 @@ export default function CreateProjectModal({ open, onOpenChange }) {
               placeholder="e.g. Mobile App Redesign"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="bg-slate-50/80 dark:bg-slate-800/80 border-slate-200/90 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-900 text-slate-900 dark:text-white rounded-xl shadow-2xs"
+              className="bg-slate-50/80 dark:bg-slate-800/80 border-slate-200/90 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-900 text-slate-900 dark:text-white rounded-md px-3.5 shadow-2xs"
               autoFocus
             />
           </div>
@@ -79,7 +79,7 @@ export default function CreateProjectModal({ open, onOpenChange }) {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
-              className="bg-slate-50/80 dark:bg-slate-800/80 border-slate-200/90 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-900 text-slate-900 dark:text-white resize-none rounded-xl shadow-2xs text-sm"
+              className="bg-slate-50/80 dark:bg-slate-800/80 border-slate-200/90 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-900 text-slate-900 dark:text-white resize-none rounded-md px-3.5 py-2.5 shadow-2xs text-sm"
             />
           </div>
 
@@ -94,14 +94,14 @@ export default function CreateProjectModal({ open, onOpenChange }) {
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
-              className="border-slate-200/90 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl"
+              className="border-slate-200/90 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md px-4"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={isLoading}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-sm shadow-blue-500/20 rounded-xl"
+              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-sm shadow-blue-500/20 rounded-md px-5"
             >
               {isLoading ? (
                 <>

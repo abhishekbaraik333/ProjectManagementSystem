@@ -194,7 +194,7 @@ export default function RegisterPage() {
                     <p className="mt-2 text-slate-500 dark:text-slate-400 text-sm leading-relaxed">
                       We’ve sent a verification link to:
                     </p>
-                    <div className="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900 rounded-xl text-blue-700 dark:text-blue-300 font-medium text-sm">
+                    <div className="mt-1.5 inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900 rounded-md text-blue-700 dark:text-blue-300 font-medium text-sm">
                       <Mail size={14} />
                       {form.email}
                     </div>
@@ -212,7 +212,7 @@ export default function RegisterPage() {
                       size="sm"
                       onClick={handleResend}
                       disabled={resending || cooldown > 0}
-                      className="rounded-xl border-slate-200 dark:border-slate-800 text-xs font-medium gap-1.5"
+                      className="rounded-md border-slate-200 dark:border-slate-800 text-xs font-medium gap-1.5 px-3.5"
                     >
                       {resending ? (
                         <>
@@ -245,7 +245,7 @@ export default function RegisterPage() {
 
                   <div>
                     <Link to="/login" className="inline-block w-full">
-                      <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl h-11 font-medium shadow-md shadow-blue-500/20">
+                      <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-md h-11 px-5 font-medium shadow-md shadow-blue-500/20">
                         Go to Sign In
                         <ArrowRight size={16} className="ml-2" />
                       </Button>
@@ -267,7 +267,7 @@ export default function RegisterPage() {
                     <motion.div
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      className="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm"
+                      className="bg-red-50 border border-red-200 text-red-700 rounded-md px-4 py-3.5 text-sm"
                     >
                       {error}
                     </motion.div>
@@ -284,7 +284,7 @@ export default function RegisterPage() {
                         value={form.username}
                         onChange={handleChange}
                         required
-                        className="h-11 border-slate-200 dark:border-slate-800 dark:bg-slate-900 dark:text-white focus:border-blue-500 rounded-xl pl-9"
+                        className="h-11 border-slate-200 dark:border-slate-800 dark:bg-slate-900 dark:text-white focus:border-blue-500 rounded-md pl-9.5 pr-3.5"
                       />
                     </div>
                   </div>
@@ -301,7 +301,7 @@ export default function RegisterPage() {
                         value={form.email}
                         onChange={handleChange}
                         required
-                        className="h-11 border-slate-200 dark:border-slate-800 dark:bg-slate-900 dark:text-white focus:border-blue-500 rounded-xl pl-9"
+                        className="h-11 border-slate-200 dark:border-slate-800 dark:bg-slate-900 dark:text-white focus:border-blue-500 rounded-md pl-9.5 pr-3.5"
                       />
                     </div>
                   </div>
@@ -318,7 +318,7 @@ export default function RegisterPage() {
                         value={form.password}
                         onChange={handleChange}
                         required
-                        className="h-11 border-slate-200 dark:border-slate-800 dark:bg-slate-900 dark:text-white focus:border-blue-500 rounded-xl pl-9 pr-10"
+                        className="h-11 border-slate-200 dark:border-slate-800 dark:bg-slate-900 dark:text-white focus:border-blue-500 rounded-md pl-9.5 pr-10"
                       />
                       <button
                         type="button"
@@ -351,7 +351,7 @@ export default function RegisterPage() {
 
                   <Button
                     type="submit"
-                    className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-md shadow-blue-500/20 dark:shadow-blue-900/40 transition-all"
+                    className="w-full h-11 px-5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-md shadow-md shadow-blue-500/20 dark:shadow-blue-900/40 transition-all"
                     disabled={isLoading}
                   >
                     {isLoading ? (

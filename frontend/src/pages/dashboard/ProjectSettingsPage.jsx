@@ -136,7 +136,7 @@ export default function ProjectSettingsPage() {
 
       {/* Permission alert for members */}
       {isMemberOnly && (
-        <div className="mb-6 p-4 rounded-xl bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/50 flex items-start gap-3">
+        <div className="mb-6 p-4 rounded-lg bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/50 flex items-start gap-3">
           <Info size={18} className="text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
           <div className="text-xs text-blue-800 dark:text-blue-300 space-y-1">
             <p className="font-semibold">View-Only Access</p>
@@ -149,7 +149,7 @@ export default function ProjectSettingsPage() {
 
       {/* Error alert */}
       {error && (
-        <div className="mb-6 p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 flex items-center justify-between">
+        <div className="mb-6 p-4 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 flex items-center justify-between">
           <p className="text-xs font-medium text-rose-700 dark:text-rose-300">{error}</p>
           <button onClick={() => setError('')} className="text-xs text-rose-600 hover:underline">Dismiss</button>
         </div>
@@ -157,7 +157,7 @@ export default function ProjectSettingsPage() {
 
       {/* General settings */}
       <form onSubmit={handleSave} className="space-y-6">
-        <div className="p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-5">
+        <div className="p-6 sm:p-7 rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-5">
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-slate-900 dark:text-white text-base">General Information</h3>
             {isMemberOnly && (
@@ -176,7 +176,7 @@ export default function ProjectSettingsPage() {
               disabled={!canEditSettings || isLoading}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="bg-slate-50/80 dark:bg-slate-800/80 border-slate-200/90 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:bg-white shadow-2xs disabled:opacity-75 disabled:cursor-not-allowed"
+              className="bg-slate-50/80 dark:bg-slate-800/80 border-slate-200/90 dark:border-slate-700 text-slate-900 dark:text-white rounded-md px-3.5 focus:bg-white shadow-2xs disabled:opacity-75 disabled:cursor-not-allowed"
             />
           </div>
 
@@ -190,7 +190,7 @@ export default function ProjectSettingsPage() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={4}
-              className="bg-slate-50/80 dark:bg-slate-800/80 border-slate-200/90 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:bg-white resize-none shadow-2xs text-sm leading-relaxed disabled:opacity-75 disabled:cursor-not-allowed"
+              className="bg-slate-50/80 dark:bg-slate-800/80 border-slate-200/90 dark:border-slate-700 text-slate-900 dark:text-white rounded-md px-3.5 py-2.5 focus:bg-white resize-none shadow-2xs text-sm leading-relaxed disabled:opacity-75 disabled:cursor-not-allowed"
             />
           </div>
 
@@ -199,7 +199,7 @@ export default function ProjectSettingsPage() {
               <Button
                 type="submit"
                 disabled={isLoading}
-                className="bg-blue-600 hover:bg-blue-700 text-white gap-2 font-semibold shadow-sm shadow-blue-500/20 rounded-xl"
+                className="bg-blue-600 hover:bg-blue-700 text-white gap-2 font-semibold shadow-sm shadow-blue-500/20 rounded-md px-5"
               >
                 {isLoading ? (
                   <Loader2 size={16} className="animate-spin" />
@@ -226,7 +226,7 @@ export default function ProjectSettingsPage() {
       </form>
 
       {/* Danger zone */}
-      <div className="mt-8 p-6 rounded-2xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/50 dark:bg-rose-950/20 space-y-4">
+      <div className="mt-8 p-6 sm:p-7 rounded-lg border border-rose-200 dark:border-rose-900/50 bg-rose-50/50 dark:bg-rose-950/20 space-y-4">
         <div className="flex items-center gap-2">
           <AlertTriangle size={18} className="text-rose-600 dark:text-rose-400" />
           <h3 className="font-bold text-rose-800 dark:text-rose-300 text-base">Danger Zone</h3>
@@ -240,7 +240,7 @@ export default function ProjectSettingsPage() {
             <Button
               variant="outline"
               onClick={() => setShowDelete(true)}
-              className="border-rose-300 dark:border-rose-900 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/40 font-semibold rounded-xl"
+              className="border-rose-300 dark:border-rose-900 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/40 font-semibold rounded-md px-4"
             >
               <Trash2 size={14} className="mr-2" />
               Delete this project
@@ -258,14 +258,14 @@ export default function ProjectSettingsPage() {
                 placeholder="Type exact project name"
                 value={deleteConfirmName}
                 onChange={(e) => setDeleteConfirmName(e.target.value)}
-                className="bg-white dark:bg-slate-900 border-rose-300 dark:border-rose-900 rounded-xl"
+                className="bg-white dark:bg-slate-900 border-rose-300 dark:border-rose-900 rounded-md px-3.5"
               />
-              <div className="flex gap-2 pt-1">
+              <div className="flex gap-2.5 pt-1">
                 <Button
                   variant="destructive"
                   onClick={handleDelete}
                   disabled={deleteConfirmName !== currentProject?.name || isLoading}
-                  className="gap-2 font-semibold rounded-xl"
+                  className="gap-2 font-semibold rounded-md px-4"
                 >
                   {isLoading ? (
                     <Loader2 size={14} className="animate-spin" />
@@ -280,7 +280,7 @@ export default function ProjectSettingsPage() {
                     setShowDelete(false)
                     setDeleteConfirmName('')
                   }}
-                  className="border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 rounded-xl"
+                  className="border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 rounded-md px-4"
                 >
                   Cancel
                 </Button>
@@ -288,7 +288,7 @@ export default function ProjectSettingsPage() {
             </motion.div>
           )
         ) : (
-          <div className="flex items-center gap-2 text-xs font-semibold text-rose-700 dark:text-rose-400 bg-rose-100/60 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 px-3.5 py-2.5 rounded-xl">
+          <div className="flex items-center gap-2 text-xs font-semibold text-rose-700 dark:text-rose-400 bg-rose-100/60 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 px-4 py-3 rounded-md">
             <Lock size={14} className="flex-shrink-0" />
             <span>
               {isProjectAdmin

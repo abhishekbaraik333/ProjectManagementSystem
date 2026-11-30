@@ -89,7 +89,7 @@ export default function NotesPage() {
         </div>
         <Button
           onClick={() => setShowCreate(!showCreate)}
-          className="bg-blue-600 hover:bg-blue-700 text-white gap-2 font-semibold shadow-sm shadow-blue-500/20 rounded-xl"
+          className="bg-blue-600 hover:bg-blue-700 text-white gap-2 font-semibold shadow-sm shadow-blue-500/20 rounded-md px-4"
         >
           <Plus size={16} />
           New Note
@@ -103,7 +103,7 @@ export default function NotesPage() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="mb-6 p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-3"
+            className="mb-6 p-6 rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-4"
           >
             <Textarea
               placeholder="Write your note or idea here..."
@@ -111,7 +111,7 @@ export default function NotesPage() {
               onChange={(e) => setNewContent(e.target.value)}
               rows={4}
               autoFocus
-              className="bg-slate-50/80 dark:bg-slate-800/80 border-slate-200/90 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl focus:bg-white resize-none text-sm leading-relaxed"
+              className="bg-slate-50/80 dark:bg-slate-800/80 border-slate-200/90 dark:border-slate-700 text-slate-900 dark:text-white rounded-md px-3.5 py-2.5 focus:bg-white resize-none text-sm leading-relaxed"
             />
             <div className="flex justify-end gap-2.5">
               <Button
@@ -121,7 +121,7 @@ export default function NotesPage() {
                   setShowCreate(false)
                   setNewContent('')
                 }}
-                className="border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 rounded-xl"
+                className="border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 rounded-md px-3.5"
               >
                 Cancel
               </Button>
@@ -129,7 +129,7 @@ export default function NotesPage() {
                 onClick={handleCreate}
                 disabled={isLoading || !newContent.trim()}
                 size="sm"
-                className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5 font-semibold shadow-xs shadow-blue-500/20 rounded-xl"
+                className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5 font-semibold shadow-xs shadow-blue-500/20 rounded-md px-4"
               >
                 {isLoading ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
                 Save Note
@@ -153,7 +153,7 @@ export default function NotesPage() {
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.04 }}
-                className={`group relative p-5 rounded-2xl border bg-gradient-to-br ${colorClass} transition-all hover:shadow-md shadow-2xs flex flex-col justify-between`}
+                className={`group relative p-6 rounded-lg border bg-gradient-to-br ${colorClass} transition-all hover:shadow-md shadow-2xs flex flex-col justify-between`}
               >
                 {/* Actions */}
                 {isOwner && !isEditingThis && (
@@ -186,14 +186,14 @@ export default function NotesPage() {
                       onChange={(e) => setEditContent(e.target.value)}
                       rows={4}
                       autoFocus
-                      className="bg-white/90 dark:bg-slate-800/90 border-slate-300 dark:border-slate-700 resize-none text-sm text-slate-900 dark:text-white rounded-xl"
+                      className="bg-white/90 dark:bg-slate-800/90 border-slate-300 dark:border-slate-700 resize-none text-sm text-slate-900 dark:text-white rounded-md px-3.5 py-2.5"
                     />
                     <div className="flex justify-end gap-2">
                       <Button
                         variant="ghost"
                         size="sm"
                         onClick={() => setEditingId(null)}
-                        className="h-7 text-xs rounded-lg"
+                        className="h-8 px-3 text-xs rounded-md"
                       >
                         <X size={12} className="mr-1" />
                         Cancel
@@ -201,7 +201,7 @@ export default function NotesPage() {
                       <Button
                         size="sm"
                         onClick={() => handleUpdate(note._id)}
-                        className="h-7 text-xs bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-2xs"
+                        className="h-8 px-3.5 text-xs bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-md shadow-2xs"
                       >
                         <Check size={12} className="mr-1" />
                         Save
@@ -229,9 +229,9 @@ export default function NotesPage() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col items-center justify-center py-20 text-center bg-white dark:bg-slate-900/40 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 p-8"
+          className="flex flex-col items-center justify-center py-20 text-center bg-white dark:bg-slate-900/40 rounded-lg border border-dashed border-slate-200 dark:border-slate-800 p-10"
         >
-          <div className="w-16 h-16 rounded-2xl bg-amber-50 dark:bg-amber-950/50 flex items-center justify-center mb-4 shadow-xs">
+          <div className="w-16 h-16 rounded-lg bg-amber-50 dark:bg-amber-950/50 flex items-center justify-center mb-4 shadow-xs">
             <StickyNote size={28} className="text-amber-600 dark:text-amber-400" />
           </div>
           <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">
@@ -242,7 +242,7 @@ export default function NotesPage() {
           </p>
           <Button
             onClick={() => setShowCreate(true)}
-            className="bg-blue-600 hover:bg-blue-700 text-white gap-2 font-semibold shadow-sm shadow-blue-500/20 rounded-xl"
+            className="bg-blue-600 hover:bg-blue-700 text-white gap-2 font-semibold shadow-sm shadow-blue-500/20 rounded-md px-4"
             size="sm"
           >
             <Plus size={14} />
